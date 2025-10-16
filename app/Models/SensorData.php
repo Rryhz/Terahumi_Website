@@ -26,13 +26,35 @@ class SensorData extends Model
         'updated_at' => 'datetime'
     ];
 
-    public static function determineStatus($temperature)
+    /**
+     * Tentukan status berdasarkan suhu
+     */
+    public static function determineStatus($temperature, $humidity = null)
     {
+        $tempStatus = 'normal';
+        $humStatus = 'normal';
+        
+        // Temperature status
         if ($temperature >= 30) {
-            return 'critical';
+            $tempStatus = 'critical';
         } elseif ($temperature >= 27) {
+            $tempStatus = 'warning';
+        }
+        
+        // Humidity status
+        if ($humidity !== null) {
+            if ($humidity > 60  ) {
+                $humStatus = 'high';
+            }
+        }
+        
+        // Return worst status
+        if ($tempStatus === 'critical' || $humStatus === 'high') {
+            return 'critical';
+        } elseif ($tempStatus === 'warning') {
             return 'warning';
         }
+        
         return 'normal';
     }
 }
